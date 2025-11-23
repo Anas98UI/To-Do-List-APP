@@ -19,7 +19,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import Slide from '@mui/material/Slide';
-
+import { SnackbarContext } from "../contexts/snackbarContext";
 export default function TodoList() {
     const { TaskList, setTaskList } = useContext(TodosContext);
     const [Task, setTask] = useState('');
@@ -28,6 +28,7 @@ export default function TodoList() {
     const [todoToDelete, setTodoToDelete] = useState(null);
     const [todoToUpdate, setTodoToUpdate] = useState(null);
     const [openDialogUpdate, setOpenDialogUpdate] = useState(false);
+    const Toast=useContext(SnackbarContext)
 
     const handleChangeToggle = (e) => {
         setToggleValue(e.target.value);
@@ -53,8 +54,10 @@ export default function TodoList() {
         e.preventDefault();
         const updatedTask = [...TaskList, { id: uuidv4(), title: Task, details: '', isCompleted: false }];
         setTaskList(updatedTask);
+      
         localStorage.setItem("keyTask", JSON.stringify(updatedTask));
         setTask('');
+        Toast.showHide('Task wurde erfolgreich hinzufügt')
     };
 
     function toggleTodo(id) {
@@ -62,6 +65,8 @@ export default function TodoList() {
             t.id === id ? {...t, isCompleted: !t.isCompleted} : t
         );
         setTaskList(newTodos);
+        Toast.showHide('erfolgreich erledigt')
+
         localStorage.setItem("keyTask", JSON.stringify(newTodos));
     }
 
@@ -83,6 +88,9 @@ export default function TodoList() {
             localStorage.setItem("keyTask", JSON.stringify(newTodos));
             setOpenDialog(false);
             setTodoToDelete(null);
+            Toast.showHide('Task wurde erfolgreich gelöscht')
+
+            
         }
     }
 
@@ -117,6 +125,9 @@ export default function TodoList() {
         setTaskList(newTodos);
         localStorage.setItem("keyTask", JSON.stringify(newTodos));
         setOpenDialogUpdate(false);
+        Toast.showHide('Task wurde erfolgreich aktualisiert')
+
+        
     }
 
     const AlleTask = todoToBeRendered.map((t) => {
@@ -129,7 +140,9 @@ export default function TodoList() {
         />;
     });
 
+
     return (<>
+       
         <Dialog
             open={openDialog}
             slots={{ transition: Slide }}
